@@ -355,27 +355,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const dungeonStage = document.getElementById('dungeon-stage');
     const spaceTooltip = document.getElementById('space-tooltip');
     const heroSlashFx = document.getElementById('hero-slash-fx');
+    const mobileAttackBtn = document.getElementById('mobile-attack-btn');
+    const dpadDirBtns = document.querySelectorAll('.dpad-dir-btn');
 
-    let heroPos = { x: 360, y: 240 };
+    let heroPos = { xPct: 45, yPct: 70 };
     let heroFacing = 1;
     let walkAnimTimeout = null;
 
     const monstersData = {
-        easy: { id: 'monster-easy', name: 'The Slime of Sorting', x: 210, y: 210, diff: 'easy' },
-        medium: { id: 'monster-medium', name: 'The Skeleton of Stacks', x: 460, y: 175, diff: 'medium' },
-        hard: { id: 'monster-hard', name: 'The Binary Tree Boss', x: 610, y: 260, diff: 'hard' }
+        easy: { id: 'monster-easy', name: 'The Slime of Sorting', xPct: 26, yPct: 58, diff: 'easy' },
+        medium: { id: 'monster-medium', name: 'The Skeleton of Stacks', xPct: 56, yPct: 48, diff: 'medium' },
+        hard: { id: 'monster-hard', name: 'The Binary Tree Boss', xPct: 76, yPct: 68, diff: 'hard' }
     };
 
-    function getNearestMonster(threshold = 100) {
+    function getNearestMonster(thresholdPct = 14) {
         let nearest = null;
         let minDist = Infinity;
+        const stageW = dungeonStage ? dungeonStage.clientWidth : 800;
+        const stageH = dungeonStage ? dungeonStage.clientHeight : 400;
+        const aspect = stageH > 0 ? stageH / Math.max(stageW, 1) : 0.5;
+
         for (const key of Object.keys(monstersData)) {
             const m = monstersData[key];
             const elem = document.getElementById(m.id);
             if (elem && elem.classList.contains('defeated')) continue;
-            
-            const dist = Math.hypot((heroPos.x + 30) - (m.x + 33), (heroPos.y + 50) - (m.y + 33));
-            if (dist < minDist && dist <= threshold) {
+
+            const dx = heroPos.xPct - m.xPct;
+            const dy = (heroPos.yPct - m.yPct) * aspect;
+            const dist = Math.hypot(dx, dy);
+            if (dist < minDist && dist <= thresholdPct) {
                 minDist = dist;
                 nearest = m;
             }
@@ -385,40 +393,85 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateHeroPosition() {
         if (!playerKnight) return;
-        
-        // Clamped walkable area of isometric dungeon floor
-        heroPos.x = Math.max(130, Math.min(680, heroPos.x));
-        heroPos.y = Math.max(140, Math.min(350, heroPos.y));
-        
-        playerKnight.style.left = `${heroPos.x}px`;
-        playerKnight.style.top = `${heroPos.y}px`;
-        
+
+        // Clamped walkable area of isometric dungeon floor (percentage-based for all screen sizes)
+        heroPos.xPct = Math.max(8, Math.min(92, heroPos.xPct));
+        heroPos.yPct = Math.max(26, Math.min(88, heroPos.yPct));
+
+        playerKnight.style.left = `${heroPos.xPct}%`;
+        playerKnight.style.top = `${heroPos.yPct}%`;
+
         if (heroFacing === -1) {
             playerKnight.classList.add('facing-left');
         } else {
             playerKnight.classList.remove('facing-left');
         }
-        
+
         // Check proximity to monsters
-        const nearMonster = getNearestMonster(95);
+        const nearMonster = getNearestMonster(14);
         if (nearMonster) {
             if (spaceTooltip) {
                 spaceTooltip.textContent = `[SPACE] ATTACK ${nearMonster.name.toUpperCase()}`;
                 spaceTooltip.classList.remove('hidden');
             }
+            if (mobileAttackBtn) {
+                mobileAttackBtn.classList.add('in-range');
+                mobileAttackBtn.textContent = `⚔️ ATTACK ${nearMonster.diff.toUpperCase()}`;
+            }
         } else {
             if (spaceTooltip) {
                 spaceTooltip.classList.add('hidden');
             }
+            if (mobileAttackBtn) {
+                mobileAttackBtn.classList.remove('in-range');
+                mobileAttackBtn.textContent = '⚔️ STRIKE';
+            }
         }
+    }
+
+    function moveHeroByDirection(dir) {
+        if ((battleModal && battleModal.style.display === 'flex') || (gameAlert && gameAlert.style.display === 'flex')) {
+            return false;
+        }
+        const stepX = 2.5;
+        const stepY = 3.5;
+        let moved = false;
+
+        if (dir === 'up') {
+            heroPos.yPct -= stepY;
+            moved = true;
+        } else if (dir === 'down') {
+            heroPos.yPct += stepY;
+            moved = true;
+        } else if (dir === 'left') {
+            heroPos.xPct -= stepX;
+            heroFacing = -1;
+            moved = true;
+        } else if (dir === 'right') {
+            heroPos.xPct += stepX;
+            heroFacing = 1;
+            moved = true;
+        }
+
+        if (moved) {
+            if (playerKnight) {
+                playerKnight.classList.add('walking');
+                clearTimeout(walkAnimTimeout);
+                walkAnimTimeout = setTimeout(() => {
+                    playerKnight.classList.remove('walking');
+                }, 160);
+            }
+            updateHeroPosition();
+        }
+        return moved;
     }
 
     function triggerHeroAttack(targetMonster) {
         if (!targetMonster) return;
-        
-        heroFacing = targetMonster.x < heroPos.x ? -1 : 1;
+
+        heroFacing = targetMonster.xPct < heroPos.xPct ? -1 : 1;
         updateHeroPosition();
-        
+
         // Attack animation
         if (playerKnight) {
             playerKnight.style.transform = `scale(1.15) translateX(${heroFacing * 14}px)`;
@@ -426,21 +479,34 @@ document.addEventListener('DOMContentLoaded', () => {
         if (heroSlashFx) {
             heroSlashFx.classList.remove('hidden');
         }
-        
+
         const monsterElem = document.getElementById(targetMonster.id);
         if (monsterElem) {
             monsterElem.classList.add('hit');
         }
-        
+
         logMessage(`> Attacking ${targetMonster.name}! Engaging combat...`, "gold");
-        
+
         setTimeout(() => {
             if (playerKnight) playerKnight.style.transform = '';
             if (heroSlashFx) heroSlashFx.classList.add('hidden');
             if (monsterElem) monsterElem.classList.remove('hit');
-            
+
             startBattle(playerState.current_quest, targetMonster.diff);
         }, 260);
+    }
+
+    function handleHeroStrikeAction() {
+        const nearMonster = getNearestMonster(16);
+        if (nearMonster) {
+            triggerHeroAttack(nearMonster);
+        } else {
+            if (heroSlashFx) {
+                heroSlashFx.classList.remove('hidden');
+                setTimeout(() => heroSlashFx.classList.add('hidden'), 220);
+            }
+            logMessage("> Swung sword in thin air! Move closer to a monster to strike.", "standard");
+        }
     }
 
     // Keyboard movement event listener
@@ -452,63 +518,74 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const step = 14;
-        let moved = false;
-
+        let dir = null;
         if (e.key === 'ArrowUp' || e.code === 'KeyW') {
-            heroPos.y -= step;
-            moved = true;
+            dir = 'up';
         } else if (e.key === 'ArrowDown' || e.code === 'KeyS') {
-            heroPos.y += step;
-            moved = true;
+            dir = 'down';
         } else if (e.key === 'ArrowLeft' || e.code === 'KeyA') {
-            heroPos.x -= step;
-            heroFacing = -1;
-            moved = true;
+            dir = 'left';
         } else if (e.key === 'ArrowRight' || e.code === 'KeyD') {
-            heroPos.x += step;
-            heroFacing = 1;
-            moved = true;
+            dir = 'right';
         } else if (e.code === 'Space') {
             e.preventDefault();
-            const nearMonster = getNearestMonster(110);
-            if (nearMonster) {
-                triggerHeroAttack(nearMonster);
-            } else {
-                if (heroSlashFx) {
-                    heroSlashFx.classList.remove('hidden');
-                    setTimeout(() => heroSlashFx.classList.add('hidden'), 220);
-                }
-                logMessage("> Swung sword in thin air! Move closer to a monster to strike.", "standard");
-            }
+            handleHeroStrikeAction();
             return;
         }
 
-        if (moved) {
+        if (dir) {
             e.preventDefault();
-            if (playerKnight) {
-                playerKnight.classList.add('walking');
-                clearTimeout(walkAnimTimeout);
-                walkAnimTimeout = setTimeout(() => {
-                    playerKnight.classList.remove('walking');
-                }, 160);
-            }
-            updateHeroPosition();
+            moveHeroByDirection(dir);
         }
     });
 
-    // Click on dungeon floor to move hero
+    // Mobile D-Pad touch / pointer controls (tap or hold)
+    dpadDirBtns.forEach(btn => {
+        let holdInterval = null;
+        const dir = btn.getAttribute('data-dir');
+
+        const stopHold = () => {
+            btn.classList.remove('pressed');
+            if (holdInterval) {
+                clearInterval(holdInterval);
+                holdInterval = null;
+            }
+        };
+
+        btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            btn.classList.add('pressed');
+            moveHeroByDirection(dir);
+            stopHold();
+            btn.classList.add('pressed');
+            holdInterval = setInterval(() => moveHeroByDirection(dir), 95);
+        });
+
+        btn.addEventListener('pointerup', stopHold);
+        btn.addEventListener('pointerleave', stopHold);
+        btn.addEventListener('pointercancel', stopHold);
+    });
+
+    if (mobileAttackBtn) {
+        mobileAttackBtn.addEventListener('click', () => {
+            handleHeroStrikeAction();
+        });
+    }
+
+    // Click / tap on dungeon floor to move hero
     if (dungeonStage) {
         dungeonStage.addEventListener('click', (e) => {
             if (e.target.closest('.target-monster') || e.target.closest('button')) return;
             const rect = dungeonStage.getBoundingClientRect();
-            const targetX = e.clientX - rect.left - 30;
-            const targetY = e.clientY - rect.top - 50;
-            
-            heroFacing = targetX < heroPos.x ? -1 : 1;
-            heroPos.x = targetX;
-            heroPos.y = targetY;
-            
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            const targetXPct = ((e.clientX - rect.left) / rect.width) * 100;
+            const targetYPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+            heroFacing = targetXPct < heroPos.xPct ? -1 : 1;
+            heroPos.xPct = targetXPct;
+            heroPos.yPct = targetYPct;
+
             if (playerKnight) {
                 playerKnight.classList.add('walking');
                 setTimeout(() => playerKnight.classList.remove('walking'), 220);
@@ -523,9 +600,11 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             const diff = monster.getAttribute('data-difficulty');
             const target = monstersData[diff];
-            triggerHeroAttack(target || { id: monster.id, name: diff.toUpperCase(), diff: diff, x: heroPos.x, y: heroPos.y });
+            triggerHeroAttack(target || { id: monster.id, name: diff.toUpperCase(), diff: diff, xPct: heroPos.xPct, yPct: heroPos.yPct });
         });
     });
+
+    updateHeroPosition();
 
     async function startBattle(topic, diff) {
         const cleanTopic = (topic || '').replace(/^\d+[\.\)]\s*/, '').trim();

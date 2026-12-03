@@ -25,8 +25,6 @@
                 <a href="#" class="nav-tab" data-tab="lore">Lore</a>
             </nav>
             <div class="header-right">
-            <!-- Gold GP Display & Actions -->
-            <div class="header-right">
                 <div class="gold-display">
                     <span class="gold-icon">🪙</span>
                     <span id="gold-amount">1,250</span> GP
@@ -134,11 +132,12 @@
                         
                         <!-- Floating Controls Guide -->
                         <div class="map-controls-hud">
-                            <span>⌨️ WASD / Arrows to Move • [SPACE] or Click to Attack</span>
+                            <span class="hud-desktop">⌨️ WASD / Arrows to Move • [SPACE] or Click to Attack</span>
+                            <span class="hud-mobile">👆 Tap map or D-Pad to Move • Tap Monster to Attack</span>
                         </div>
 
                         <!-- Knight Hero Character (Transparent background, Movable!) -->
-                        <div class="knight-sprite-container" id="player-knight" style="left: 360px; top: 240px;">
+                        <div class="knight-sprite-container" id="player-knight" style="left: 45%; top: 70%;">
                             <div class="character-shadow"></div>
                             <img src="{{ url_for('static', filename='hero.png') }}" class="hero-character-img" id="hero-sprite-art" alt="Hero">
                             <div class="action-tooltip hidden" id="space-tooltip">[SPACE] To Attack</div>
@@ -146,7 +145,7 @@
                         </div>
 
                         <!-- Easy Monster: Slime (Clear background) -->
-                        <div class="monster-sprite-container target-monster" id="monster-easy" data-difficulty="easy" style="left: 210px; top: 210px;">
+                        <div class="monster-sprite-container target-monster" id="monster-easy" data-difficulty="easy" style="left: 26%; top: 58%;">
                             <div class="monster-shadow"></div>
                             <img src="{{ url_for('static', filename='slime.png') }}" class="monster-character-img" id="monster-easy-img" alt="Slime">
                             <div class="monster-name-tag border-green">
@@ -156,7 +155,7 @@
                         </div>
 
                         <!-- Medium Monster: Skeleton (Clear background) -->
-                        <div class="monster-sprite-container target-monster" id="monster-medium" data-difficulty="medium" style="left: 460px; top: 175px;">
+                        <div class="monster-sprite-container target-monster" id="monster-medium" data-difficulty="medium" style="left: 56%; top: 48%;">
                             <div class="monster-shadow"></div>
                             <img src="{{ url_for('static', filename='skeleton.png') }}" class="monster-character-img" id="monster-medium-img" alt="Skeleton">
                             <div class="monster-name-tag border-gold">
@@ -166,7 +165,7 @@
                         </div>
 
                         <!-- Hard Monster: Beholder (Clear background) -->
-                        <div class="monster-sprite-container target-monster" id="monster-hard" data-difficulty="hard" style="left: 610px; top: 260px;">
+                        <div class="monster-sprite-container target-monster" id="monster-hard" data-difficulty="hard" style="left: 76%; top: 68%;">
                             <div class="monster-shadow"></div>
                             <img src="{{ url_for('static', filename='beholder.png') }}" class="monster-character-img" id="monster-hard-img" alt="Beholder">
                             <div class="monster-name-tag border-red">
@@ -175,6 +174,19 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Mobile Touch Navigation Controls (D-Pad & Attack) -->
+                <div class="mobile-map-controls" id="mobile-map-controls">
+                    <div class="dpad-cluster" aria-label="Hero Movement Controls">
+                        <button type="button" class="dpad-dir-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+                        <button type="button" class="dpad-dir-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+                        <button type="button" class="dpad-dir-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+                        <button type="button" class="dpad-dir-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+                    </div>
+                    <button type="button" class="btn btn-primary mobile-attack-btn" id="mobile-attack-btn">
+                        ⚔️ STRIKE
+                    </button>
                 </div>
 
                 <!-- Bottom Widgets Panel matching Mockup -->

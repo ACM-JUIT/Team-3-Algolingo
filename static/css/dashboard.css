@@ -336,6 +336,10 @@
     user-select: none;
 }
 
+.hud-mobile {
+    display: none;
+}
+
 /* Knight Hero Sprite (Movable!) */
 .knight-sprite-container {
     position: absolute;
@@ -348,6 +352,8 @@
     user-select: none;
     width: 60px;
     height: 95px;
+    margin-left: -30px;
+    margin-top: -47px;
 }
 
 .character-shadow,
@@ -418,6 +424,8 @@
     cursor: pointer;
     transition: transform 0.2s ease, opacity 0.4s ease, filter 0.2s ease;
     user-select: none;
+    margin-left: -33px;
+    margin-top: -40px;
 }
 
 .monster-sprite-container:hover {
@@ -1252,6 +1260,71 @@
     20%, 60% { filter: sepia(1) saturate(5) hue-rotate(-50deg); } /* Red tint */
 }
 
+/* Mobile Map Controls (D-Pad + Strike) */
+.mobile-map-controls {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #111315;
+    border: 1px solid #22252a;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.dpad-cluster {
+    display: grid;
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(2, 38px);
+    gap: 4px;
+}
+
+.dpad-dir-btn {
+    background: #1e2229;
+    border: 2px solid #000000;
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #000000;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dpad-dir-btn:active,
+.dpad-dir-btn.pressed {
+    background: #4ade80;
+    color: #0b0f13;
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 2; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+
+.mobile-attack-btn {
+    padding: 14px 20px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-attack-btn.in-range {
+    background-color: #4ade80;
+    color: #0b0f13;
+    animation: pulse-green 1.4s infinite;
+}
+
 /* Responsive Rules */
 @media (max-width: 992px) {
     .game-container {
@@ -1283,23 +1356,334 @@
     .bottom-widgets-grid {
         grid-template-columns: 1fr;
     }
+
+    .mobile-map-controls {
+        display: flex;
+    }
+
+    .hud-desktop {
+        display: none;
+    }
+
+    .hud-mobile {
+        display: inline;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .mobile-map-controls {
+        display: flex;
+    }
+
+    .hud-desktop {
+        display: none;
+    }
+
+    .hud-mobile {
+        display: inline;
+    }
 }
 
 @media (max-width: 768px) {
+    .header {
+        height: auto;
+        min-height: 56px;
+        padding: 8px 0;
+    }
+
+    .header-container {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .nav-links.game-nav {
+        display: flex !important;
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 4px;
+        padding-top: 8px;
+        border-top: 1px solid #22252a;
+    }
+
+    .nav-links.game-nav a {
+        flex: 1;
+        text-align: center;
+        font-size: 12px;
+        padding: 6px 4px;
+    }
+
+    .header-right {
+        gap: 6px;
+    }
+
+    .gold-display {
+        font-size: 12px;
+    }
+
+    .icon-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+    }
+
+    .logout-btn {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    .game-container {
+        margin: 12px auto;
+        padding: 0 10px;
+        gap: 12px;
+    }
+
+    .sidebar-panel {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .hero-card {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .hero-card-body {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        column-gap: 12px;
+        row-gap: 4px;
+        padding: 12px;
+        align-items: center;
+    }
+
+    .avatar-frame {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        width: 64px;
+        height: 64px;
+        margin-bottom: 0;
+    }
+
+    .hero-info {
+        grid-column: 2;
+        text-align: left;
+        margin-bottom: 4px;
+    }
+
+    .hero-name {
+        font-size: 16px;
+    }
+
+    .stat-bar-container {
+        grid-column: 2;
+        margin-bottom: 4px;
+    }
+
+    .sidebar-nav {
+        gap: 6px;
+    }
+
+    .sidebar-btn {
+        flex: 1 1 auto;
+        min-width: max-content;
+        font-size: 11.5px;
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .upgrade-btn {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .floor-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+    }
+
+    .floor-title-gold {
+        font-size: 16px;
+    }
+
+    .floor-gp-pill {
+        padding: 5px 10px;
+        font-size: 13px;
+    }
+
+    .dungeon-viewport {
+        height: 300px;
+        margin-bottom: 10px;
+    }
+
+    .dungeon-viewport-bar {
+        font-size: 11px;
+        padding: 6px 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .viewport-relative {
+        height: calc(100% - 28px);
+    }
+
+    .map-controls-hud {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        font-size: 9.5px;
+        padding: 3px 6px;
+        text-align: center;
+    }
+
+    .knight-sprite-container {
+        width: 42px;
+        height: 66px;
+        margin-left: -21px;
+        margin-top: -33px;
+    }
+
+    .hero-character-img {
+        width: 40px;
+        height: 64px;
+    }
+
+    .monster-sprite-container {
+        margin-left: -24px;
+        margin-top: -28px;
+    }
+
+    .monster-character-img {
+        width: 46px;
+        height: 46px;
+    }
+
+    .character-shadow,
+    .monster-shadow {
+        width: 32px;
+        height: 9px;
+    }
+
+    .monster-name-tag {
+        padding: 1px 4px;
+        gap: 3px;
+        margin-top: -4px;
+    }
+
+    .monster-tag-diff {
+        font-size: 7.5px;
+    }
+
+    .monster-tag-hp {
+        font-size: 8px;
+    }
+
+    .action-tooltip {
+        top: -22px;
+        font-size: 9px;
+        padding: 2px 5px;
+    }
+
     .bestiary-grid, .shop-grid {
         grid-template-columns: 1fr;
     }
-    
+
+    .battle-overlay {
+        padding: 10px;
+        align-items: flex-start;
+        overflow-y: auto;
+    }
+
+    .battle-window {
+        margin: auto 0;
+    }
+
+    .viewport-battle-bg {
+        padding: 12px;
+    }
+
+    .battle-header h2 {
+        font-size: 16px;
+    }
+
     .battle-arena {
-        grid-template-columns: 1fr;
-        gap: 16px;
+        grid-template-columns: 1fr 36px 1fr;
+        gap: 8px;
+        padding: 12px 8px;
     }
-    
+
     .arena-vs {
-        display: none;
+        font-size: 18px;
     }
-    
+
+    .arena-sprite-container {
+        width: 68px;
+        height: 68px;
+    }
+
+    .arena-hero-img {
+        width: 56px;
+        height: 84px;
+    }
+
+    .arena-monster-img {
+        width: 64px;
+        height: 64px;
+    }
+
+    .arena-monster-hp {
+        width: 110px;
+    }
+
     .mcq-choices-grid {
         grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .fitb-input-container {
+        flex-direction: column;
+    }
+
+    .battle-footer .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .gold-display {
+        display: none;
+    }
+
+    .dungeon-viewport {
+        height: 260px;
+    }
+
+    .quick-slots-container {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .slot-cell {
+        width: 42px;
+        height: 42px;
+    }
+
+    .slot-icon-img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .alert-window {
+        width: 100%;
+        max-width: 320px;
     }
 }
